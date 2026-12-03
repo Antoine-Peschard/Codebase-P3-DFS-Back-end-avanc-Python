@@ -24,7 +24,6 @@ def equipment(db):
 def test_borrow_available_equipment(service, equipment):
     """borrow_equipment function test"""
     service.borrow_equipment(equipment.id, "Antoine", "Peschard")
-
     equipment.refresh_from_db()
     assert equipment.is_available is False
     assert equipment.borrower_first_name == "Antoine"
@@ -36,7 +35,6 @@ def test_borrow_available_equipment(service, equipment):
 def test_borrow_unavailable_equipment_raises_error(service, equipment):
     """Borrowing an already borrowed equipment raises an error and keeps the borrower"""
     service.borrow_equipment(equipment.id, "Antoine", "Peschard")
-
     with pytest.raises(EquipmentUnavailableError):
         """Check and act: the borrowing should raise the exception"""
         service.borrow_equipment(equipment.id, "Arthur", "Mardoc")
@@ -52,9 +50,7 @@ def test_return_borrowed_equipment(service, equipment):
     service.borrow_equipment(equipment.id, "Antoine", "Peschard")
     equipment.refresh_from_db()
     borrowed_at = equipment.borrowed_at
-
     service.return_equipment(equipment.id)
-
     equipment.refresh_from_db()
     assert equipment.is_available is True
     assert equipment.borrower_first_name == ""
@@ -64,9 +60,9 @@ def test_return_borrowed_equipment(service, equipment):
 
 
 def test_return_already_returned_equipment(service, equipment):
-    """An already returned equipment cannot be returned and it should raise and error."""
+    """An already returned equipment cannot be returned and it should raise an error."""
     with pytest.raises(EquipmentAlreadyAvailableError):
-        service.return_equipment(equipment.id) 
+        service.return_equipment(equipment.id)
 
 
 @pytest.mark.django_db
@@ -77,6 +73,7 @@ def test_equipment_not_found_error(service):
 
 
 def test_new_borrowing_after_return(service, equipment):
+    """Try borrowing an item that has been returned."""
     service.borrow_equipment(equipment.id, "Antoine", "Peschard")
     service.return_equipment(equipment.id)
     service.borrow_equipment(equipment.id, "Lukas", "Aled")
