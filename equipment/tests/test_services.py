@@ -82,3 +82,13 @@ def test_new_borrowing_after_return(service, equipment):
     assert equipment.borrower_first_name == "Lukas"
     assert equipment.borrower_last_name == "Aled"
     assert equipment.returned_at is None
+
+
+
+def test_list_equipment_returns_all_equipment(service, db):
+    """list_equipment returns all equipment, sorted by category then name."""
+    Equipment.objects.create(name="Ecran 49", category="Ecran")
+    Equipment.objects.create(name="Ecran 34", category="Ecran")
+    result = service.list_equipment()
+    names = [e.name for e in result]
+    assert names == ["Ecran 34", "Ecran 49"]

@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import QuerySet
 from django.utils import timezone
 
 from .models import Equipment
@@ -27,6 +28,10 @@ class EquipmentService:
             return Equipment.objects.get(pk=equipment_id)
         except Equipment.DoesNotExist as exc:
             raise EquipmentNotFoundError from exc
+
+    def list_equipment(self) -> QuerySet[Equipment]:
+        """Return all equipments, ordered by category then name."""
+        return Equipment.objects.all()
 
     @transaction.atomic
     def borrow_equipment(self, equipment_id: int, first_name: str, last_name: str) -> Equipment:
