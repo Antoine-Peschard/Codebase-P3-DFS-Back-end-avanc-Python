@@ -42,6 +42,34 @@ API documentation is available at `/docs/` and the OpenAPI schema at `/schema/`.
 - When an equipment is returned, the borrower's name is cleared, the return date is stored, and the borrowing date is kept.
 - An unknown equipment id raises `EquipmentNotFoundError`.
 
+## Architecture
+
+HTTP request → view → serializer → service → model → database
+
+| Layer      | File             | Role                                                                     |
+|------------|------------------|--------------------------------------------------------------------------|
+| View       | `views.py`       | Receives HTTP requests, calls other layers and chooses the response code |
+| Serializer | `serializers.py` | Validates incoming data and formats outgoing data                        |
+| Service    | `services.py`    | Applies business rules                                                   |
+| Model      | `models.py`      | Describes the stored data                                                |
+| Routing    | `urls.py`        | Maps URLs to views                                                       |   
+
+One file per layer, no subfolders: the application is small, so the structure stays simple and readable.
+
+## Design Decisions
+
+| Observation | Decision | Reason |
+|---|---|---|
+| `EquipmentListView` reads `Equipment.objects.all()` directly | Add a `list_equipment` method to the service | The view does not need to know how the list is built, and there is a single place to add sorting or filtering later |
+| No view knows how to get an `EquipmentService` | Declare the service as a class attribute of the view (`service = EquipmentService()`) | The view is not tied to a hidden instance: a test can replace the service with a fake one, for example to check that the view answers 409 when the service raises `EquipmentUnavailableError` |
+| One route `equipment/<int:equipment_id>/<str:action>/` sends `borrow` and `return` to a single view | One view per operation, with two explicit routes | Single responsibility: only `borrow` validates a request body. Unknown actions return 404 automatically. The public URLs do not change |
+
+## Pattern observation
+
+- **Dependency injection**: the views receive their service instead of creating it in each method. This avoids coupling a view to a concrete class and allows testing it in isolation with a fake service. It is kept lightweight (a class attribute) because the application is small.
+- **Repository**: `services.py` reads and writes `Equipment.objects` directly. A repository would hide data access behind a contract, so the service could be tested with a fake repository. It is not implemented here: the Django ORM already plays this role, and with a single model an extra layer would add complexity without a clear benefit.
+
+
 ## Project structure
 
 - `config/`: Django project configuration and root URLs
