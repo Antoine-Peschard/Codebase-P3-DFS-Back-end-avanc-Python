@@ -1,8 +1,9 @@
-from rest_framework import generics
+from rest_framework import generics, status
+from rest_framework.response import Response
 
 from .models import Equipment
-from .serializers import EquipmentSerializer
-from .services import EquipmentService
+from .serializers import BorrowRequestSerializer, EquipmentSerializer
+from .services import EquipmentNotFoundError, EquipmentService, EquipmentUnavailableError
 
 
 class EquipmentListView(generics.ListAPIView):
@@ -19,3 +20,25 @@ class EquipmentDetailView(generics.GenericAPIView):
 
     def put(self, request, equipment_id, action):
         return self.http_method_not_allowed(request)
+
+
+class BorrowEquipmentView(generics.GenericAPIView):
+    serializer_class = BorrowRequestSerializer
+    service = EquipmentService()
+
+    def put(self, request, equipment_id):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            equipment = self.service.borrow_equipment(
+                equipment_id,
+                serializer.validated_data["first_name"],
+                serializer.validated_data["last_name"],
+            )
+        except EquipmentNotFoundError:
+            return Response({"detail": "Error 404"}, status=status.HTTP_404_NOT_FOUND)
+        except EquipmentUnavailableError:
+            return Response({"detail": "Error 409"}, status=status.HTTP_409_CONFLICT)
+
+        return Response(EquipmentSerializer(equipment).data)
