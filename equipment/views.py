@@ -64,7 +64,7 @@ class ReturnEquipmentView(generics.GenericAPIView):
                 404: OpenApiResponse(description="No equipment matches the given id."),
             },
     )
-    def put(self, equipment_id):
+    def put(self, request, equipment_id):
         try:
             equipment = self.service.return_equipment(equipment_id)
         except EquipmentNotFoundError:

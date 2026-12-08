@@ -1,8 +1,9 @@
 from django.urls import path
 
-from .views import BorrowEquipmentView, ReturnEquipmentView
+from .views import BorrowEquipmentView, ReturnEquipmentView, EquipmentListView
 
 urlpatterns = [
+    path("equipment/", EquipmentListView.as_view(), name="equipment-list"),
     path(
         "equipment/<int:equipment_id>/borrow/",
         BorrowEquipmentView.as_view(),
