@@ -61,7 +61,7 @@ One file per layer, no subfolders: the application is small, so the structure st
 | Observation | Decision | Reason |
 |---|---|---|
 | `EquipmentListView` reads `Equipment.objects.all()` directly | Add a `list_equipment` method to the service | The view does not need to know how the list is built, and there is a single place to add sorting or filtering later |
-| No view knows how to get an `EquipmentService` | Declare the service as a class attribute of the view (`service = EquipmentService()`) | The view is not tied to a hidden instance: a test can replace the service with a fake one, for example to check that the view answers 409 when the service raises `EquipmentUnavailableError` |
+| No view knows how to get an `EquipmentService` | Declare the service as a class attribute of the view (`service = EquipmentService()`) | The view is not tied to a hidden instance: a test can replace the service with a fake one, for example to check that the view answers 400 when the service raises `EquipmentUnavailableError` |
 | One route `equipment/<int:equipment_id>/<str:action>/` sends `borrow` and `return` to a single view | One view per operation, with two explicit routes | Single responsibility: only `borrow` validates a request body. Unknown actions return 404 automatically. The public URLs do not change |
 
 ## Pattern observation

@@ -3,7 +3,12 @@ from rest_framework.response import Response
 
 from .models import Equipment
 from .serializers import BorrowRequestSerializer, EquipmentSerializer
-from .services import EquipmentNotFoundError, EquipmentService, EquipmentUnavailableError
+from .services import (
+    EquipmentAlreadyAvailableError,
+    EquipmentNotFoundError,
+    EquipmentService,
+    EquipmentUnavailableError,
+)
 
 
 class EquipmentListView(generics.ListAPIView):
@@ -39,6 +44,21 @@ class BorrowEquipmentView(generics.GenericAPIView):
         except EquipmentNotFoundError:
             return Response({"detail": "Error 404"}, status=status.HTTP_404_NOT_FOUND)
         except EquipmentUnavailableError:
-            return Response({"detail": "Error 409"}, status=status.HTTP_409_CONFLICT)
+            return Response({"detail": "Error 400"}, status=status.HTTP_400_BAD_REQUEST)
+
+        return Response(EquipmentSerializer(equipment).data)
+
+
+class ReturnEquipmentView(generics.GenericAPIView):
+    serializer_class = EquipmentSerializer
+    service = EquipmentService()
+
+    def put(self, request, equipment_id):
+        try:
+            equipment = self.service.return_equipment(equipment_id)
+        except EquipmentNotFoundError:
+            return Response({"detail": "Error 404"}, status=status.HTTP_404_NOT_FOUND)
+        except EquipmentAlreadyAvailableError:
+            return Response({"detail": "Error 400"}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(EquipmentSerializer(equipment).data)
