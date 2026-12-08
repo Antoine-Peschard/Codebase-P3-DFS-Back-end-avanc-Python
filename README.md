@@ -69,6 +69,24 @@ One file per layer, no subfolders: the application is small, so the structure st
 - **Dependency injection**: the views receive their service instead of creating it in each method. This avoids coupling a view to a concrete class and allows testing it in isolation with a fake service. It is kept lightweight (a class attribute) because the application is small.
 - **Repository**: `services.py` reads and writes `Equipment.objects` directly. A repository would hide data access behind a contract, so the service could be tested with a fake repository. It is not implemented here: the Django ORM already plays this role, and with a single model an extra layer would add complexity without a clear benefit.
 
+## API Contract
+
+All requests and responses use JSON.
+
+| Method | URL                                | Body                       | Success Response                                       |
+|--------|------------------------------------|----------------------------|--------------------------------------------------------|
+| GET    | `/api/equipment/`                  | none                       | `200` list of equipment, ordered by category then name |
+| PUT    | `/api/equipment/<id>/borrow/`      | `first_name`, `last_name`  | `200` the updated equipment                            |
+| PUT    | `/api/equipment/<id>/return/`      | none                       | `200` the updated equipment                            |
+
+### Errors
+
+| Code  | When                                  | Body                         |
+|-------|---------------------------------------|------------------------------|
+| `400` | `borrow`: missing or blank field      | field name and error message |
+| `400` | `borrow`: equipment already borrowed  | `{"detail": "Error 400"}`    |
+| `400` | `return`: equipment already available | `{"detail": "Error 400"}`    |
+| `404` | unknown equipment id                  | `{"detail": "Error 404"}`    |
 
 ## Project structure
 
