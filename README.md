@@ -88,6 +88,33 @@ All requests and responses use JSON.
 | `400` | `return`: equipment already available | `{"detail": "Error 400"}`    |
 | `404` | unknown equipment id                  | `{"detail": "Error 404"}`    |
 
+## Front-end
+
+The UI comes from the .NET starter (Blazor WebAssembly) and lives in `frontend/`. It is a separate application that calls the Django REST API over HTTP.
+
+### Run
+
+Prerequisite: .NET 10 SDK. Start the API and the front in two terminals:
+
+    uv run python manage.py runserver
+    dotnet run --project frontend --launch-profile http
+
+Then open `http://localhost:5200` (API on `http://localhost:8000`, Swagger on `/docs/`).
+
+### What was connected to the API
+
+- `Services/EquipmentApiService.cs`: the simulated data was replaced by HTTP calls (list, borrow, return).
+- `Models/`: `[JsonPropertyName]` maps the API snake_case fields to the front models, so the API contract is unchanged.
+- `Pages/Home.razor`: borrowing form added. `Program.cs` and `Layout/MainLayout.razor`: FR/EN switcher re-enabled.
+
+### CORS
+
+The front (port 5200) and the API (port 8000) are different origins, so Django uses `django-cors-headers` and allows `http://localhost:5200` (`CORS_ALLOWED_ORIGINS` in `config/settings.py`).
+
+### Limits
+
+The API address is hard-coded to `http://localhost:8000` in `frontend/Program.cs`, which is fine for local development only.
+
 ## Project structure
 
 - `config/`: Django project configuration and root URLs
