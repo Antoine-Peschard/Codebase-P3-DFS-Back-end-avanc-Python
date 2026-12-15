@@ -5,6 +5,7 @@ description = "Equipment lending web application"
 requires-python = ">=3.14"
 dependencies = [
     "Django>=6.0,<7.0",
+    "django-cors-headers>=4.9.0",
     "djangorestframework>=3.16,<4.0",
     "drf-spectacular>=0.29,<1.0",
     "psycopg[binary]>=3.2,<4.0",
